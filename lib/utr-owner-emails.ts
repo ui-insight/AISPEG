@@ -8,7 +8,8 @@
 // field on a portfolio entry ships in the client bundle.
 //
 // Import this module ONLY from lib/utr-export.ts. Never from app/,
-// components/, lib/agent/, or anything those import.
+// components/, lib/agent/, or anything those import. Site pages read the
+// export through lib/utr-preview.ts (server-only), which drops addresses.
 //
 // The repository is public, so every address here is public on GitHub.
 // Add only institutional addresses already listed in the UI directory.

@@ -236,6 +236,7 @@ app/                       # Next.js App Router
     oit-pathway/           # OIT six-stage lifecycle, gates, and where our projects sit
     oit-portfolio/         # OIT's FY2027 EA inventory + owner-confirmed crosswalks
     operational-excellence/ # Oct 2025 survey — themes, responses, candidate projects
+    utr-upload/            # TDX bulk-upload preview (no emails)
   ai4ra-ecosystem/         # AI4RA partnership deep-dive (linked from /about)
   internal/                # Auth-gated ops surfaces ONLY (sync trigger, agent
                            #   log). No inventory or request views live here:
