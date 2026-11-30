@@ -102,7 +102,7 @@ export default async function UtrUploadRequestPage({
         className="mt-8 space-y-7 rounded-lg border border-gray-200 bg-white p-5 sm:p-8"
       >
         {UTR_FORM_FIELDS.map(({ key, label, required }) => (
-          <FormField key={key} label={label} required={required} draft={DRAFT_FIELDS.has(key)} field={p[key]}>
+          <FormField key={key} id={`field-${key}`} label={label} required={required} draft={DRAFT_FIELDS.has(key)} field={p[key]}>
             <FieldValue fieldKey={key} p={p} />
           </FormField>
         ))}
@@ -146,12 +146,14 @@ function Readiness({ p }: { p: UtrPreview }) {
 }
 
 function FormField({
+  id,
   label,
   required,
   draft,
   field,
   children,
 }: {
+  id: string;
   label: string;
   required: boolean;
   draft: boolean;
@@ -160,7 +162,7 @@ function FormField({
 }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="text-sm font-bold text-ui-charcoal">
+      <legend id={id} className="text-sm font-bold text-ui-charcoal">
         {label}
         {required && (
           <span className="ml-0.5 text-red-700" aria-label="required">
@@ -201,16 +203,18 @@ function Person({ person }: { person: UtrPreviewPerson }) {
 }
 
 function Choices({
+  labelledBy,
   options,
   selected,
   multiple,
 }: {
+  labelledBy: string;
   options: readonly string[];
   selected: readonly string[];
   multiple: boolean;
 }) {
   return (
-    <div role={multiple ? "group" : "radiogroup"} className="space-y-1.5">
+    <div role={multiple ? "group" : "radiogroup"} aria-labelledby={labelledBy} className="space-y-1.5">
       {options.map((option) => {
         const checked = selected.includes(option);
         return (
@@ -268,6 +272,7 @@ function FieldValue({ fieldKey, p }: { fieldKey: UtrFieldKey; p: UtrPreview }) {
     case "requestType":
       return (
         <Choices
+          labelledBy={`field-${fieldKey}`}
           options={UTR_REQUEST_TYPES}
           selected={p.requestType.value ? [p.requestType.value] : []}
           multiple={false}
@@ -276,6 +281,7 @@ function FieldValue({ fieldKey, p }: { fieldKey: UtrFieldKey; p: UtrPreview }) {
     case "strategicPillars":
       return (
         <Choices
+          labelledBy={`field-${fieldKey}`}
           options={Object.values(UTR_PILLAR_CHOICES)}
           selected={p.strategicPillars.value ?? []}
           multiple
@@ -284,6 +290,7 @@ function FieldValue({ fieldKey, p }: { fieldKey: UtrFieldKey; p: UtrPreview }) {
     case "intendedUse":
       return (
         <Choices
+          labelledBy={`field-${fieldKey}`}
           options={UTR_INTENDED_USES}
           selected={p.intendedUse.value ?? []}
           multiple
