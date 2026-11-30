@@ -195,7 +195,7 @@ export const projects: Project[] = [
     tagline:
       "AI-enabled Idaho water law repository — SRBA decisions, records, and settlements.",
     description:
-      "Tiered repository of Idaho water law centered on the Snake River Basin Adjudication (SRBA): judicial decisions, historical records, and key settlements, ingested from the existing system and from paper documents via large-scale OCR on IIDS's on-prem GPU cluster. A web interface supports natural-language queries and visualizations such as diversion maps, giving legislators, water managers, and rights holders fast, verified answers instead of relitigating past disputes. Stakeholder feedback sessions are being scheduled to validate needs and priorities for the next phase.",
+      "Tiered repository of Idaho water law centered on the Snake River Basin Adjudication (SRBA): judicial decisions, historical records, and key settlements, ingested from the existing system and from paper documents via large-scale OCR on IIDS's on-prem GPU cluster. A web interface supports natural-language queries and visualizations such as diversion maps, giving legislators, water managers, and rights holders fast, verified answers instead of relitigating past disputes. Through fall 2026 the work has centered on stakeholders rather than new features, and the Idaho Department of Water Resources (IDWR) is expected to provide $250,000 in one-time funding for FY2027.",
     homeUnits: ["Office of the President"],
     operationalOwners: [{ name: "Luke Sheneman" }],
     buildParticipants: ["IIDS"],
@@ -205,6 +205,7 @@ export const projects: Project[] = [
     enterpriseSystemReplacement: { status: "to-be-determined" },
     ai4raRelationship: "None",
     iidsSponsor: "Luke Sheneman",
+    funding: "IDWR one-time funding, FY2027 ($250,000, expected)",
     repoUrl: "https://github.com/northwest-knowledge-network/water-rights",
     isPrivateRepo: true,
     operationalFunction:
@@ -496,7 +497,7 @@ export const projects: Project[] = [
       scope: "University Communications and Marketing newsletter team",
       namedUsers: ["Joy Bauer", "Leigh Cooper", "Jodi Walker"],
     },
-    repoUrl: "https://github.com/ui-insight/UCMDailyRegister",
+    repoUrl: "https://github.com/ui-AI4UI/UCMDailyRegister",
     liveUrl: "https://ucmnews.insight.uidaho.edu",
     operationalFunction:
       "Editorial cycle from community submission through style-consistent AI editing, human review, newsletter assembly, and Word export. Data-driven style rules editable via UI.",
@@ -734,13 +735,13 @@ export const projects: Project[] = [
     tagline:
       "Co-built with SEM — experiential learning and student engagement records.",
     description:
-      "Platform for managing experiential learning and student engagement records. MVP covers organizations, events, attendance, dashboard metrics, and admin user lifecycle. Scaffolded from TEMPLATE-app following OpenERA patterns. This is an early example of IIDS diffusing agentic-coding capability out into partner units: SEM is co-building alongside IIDS, not just consuming. As of September 2026, OIT owns deployment of the application; the deployment target and go-live status are not visible to IIDS and should be confirmed with OIT.",
+      "Platform for managing experiential learning and student engagement records. MVP covers organizations, events, attendance, dashboard metrics, and admin user lifecycle. Scaffolded from TEMPLATE-app following OpenERA patterns. This is an early example of IIDS diffusing agentic-coding capability out into partner units: SEM is co-building alongside IIDS, not just consuming. OIT took the application over in fall 2026, and IIDS can no longer track its deployment or use. The record is kept for institutional memory; current status sits with OIT.",
     homeUnits: ["Strategic Enrollment Management"],
     operationalOwners: [
       { name: "Dean Kahler", title: "Vice Provost of SEM" },
     ],
     buildParticipants: ["IIDS", "SEM", "OIT (deployment)"],
-    status: "prototype",
+    status: "archived",
     visibility: "Public",
     proposedDeploymentEnvironment: "to-be-determined",
     enterpriseSystemReplacement: { status: "to-be-determined" },
@@ -766,11 +767,11 @@ export const projects: Project[] = [
     tagline:
       "Trusted athletics data warehouse and exploratory workspace for Sports Information Directors.",
     description:
-      "Internal athletics data warehouse that ingests public Sidearm boxscores and season statistics, normalizes game and player history in PostgreSQL, preserves source provenance and coverage windows, and gives Sports Information Directors an evidence-backed workspace for record-book research, notable-achievement review, and downstream website-ready data. Release 1 is internal-SID-first; public website integration is deferred.",
+      "Internal athletics data warehouse that ingests public Sidearm boxscores and season statistics, normalizes game and player history in PostgreSQL, preserves source provenance and coverage windows, and gives Sports Information Directors an evidence-backed workspace for record-book research, notable-achievement review, and downstream website-ready data. Release 1 was internal-SID-first, with public website integration deferred. Work stopped after August 2026 with no Athletics owner on record, and the project is archived; the record is kept for institutional memory.",
     homeUnits: ["Athletics"],
     operationalOwners: [],
     buildParticipants: ["IIDS"],
-    status: "prototype",
+    status: "archived",
     visibility: "Public",
     proposedDeploymentEnvironment: "oit-managed-tbd",
     enterpriseSystemReplacement: { status: "no" },

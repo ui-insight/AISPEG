@@ -16,4 +16,30 @@
 // lib/portfolio.ts (operationalOwners, supportContact, iidsSponsor).
 // ============================================================
 
-export const utrPersonEmails: Record<string, string> = {};
+// Still missing (2026-11-30), not found in any verified source; add
+// once confirmed: Cretia Bunney, Lisa Davis, Melissa Hartley, Dean Kahler,
+// Leigh Cooper, Jake Milleson, Matthew Rueger, Seth Vieux, Sukha Worob.
+
+export const utrPersonEmails: Record<string, string> = {
+  "Colin Addington": "caddington@uidaho.edu",
+  "Michele Bartlett": "bartlett@uidaho.edu",
+  "Joy Bauer": "jbauer@uidaho.edu",
+  "Devin Becker": "dbecker@uidaho.edu",
+  "John Brunsfeld": "jbrunsfeld@uidaho.edu",
+  "Carly Cummings": "ccummings@uidaho.edu",
+  "Brooke Dahmen": "brookedahmen@uidaho.edu",
+  "Greg Fizzell": "gfizzell@uidaho.edu",
+  "Gwen Gorzelsky": "gwen@uidaho.edu",
+  "Ben Hunter": "bhunter@uidaho.edu",
+  "Erin James": "ejames@uidaho.edu",
+  "Nathan Layman": "nlayman@uidaho.edu",
+  "Sarah Martonick": "smartonick@uidaho.edu",
+  "Jerry McMurtry": "mcmurtry@uidaho.edu",
+  "Arpan Pal": "apal@uidaho.edu",
+  "Justin Riggs": "jriggs@uidaho.edu",
+  "Barrie Robison": "brobison@uidaho.edu",
+  "Kim Salisbury": "kims@uidaho.edu",
+  "Molly Sheffler": "msheffler@uidaho.edu",
+  "Luke Sheneman": "sheneman@uidaho.edu",
+  "Jodi Walker": "jwalker@uidaho.edu",
+};
