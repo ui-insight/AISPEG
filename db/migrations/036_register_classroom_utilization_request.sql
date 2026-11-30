@@ -32,6 +32,8 @@ Today the data sits in two systems that are not integrated. FAMIS holds the spac
 
 Wanted: an interactive version of those reports with trends over time by building, room, and use code, and eventually a campus map. Expected value: less staff time on the yearly reconciliation, and evidence for decisions about classroom allocation, repurposing rooms for other uses such as student study space, and where classroom technology upgrades are worth funding. No measure is defined yet.
 
+Starting point: the Classroom Utilization Explorer demo in the U of I × MindRouter App Gallery (https://ai.uidaho.edu/docs/gallery/apps/room-utilization/), which runs on a synthetic sample term.
+
 Plan agreed at intake: Luke Sheneman leads the build with Thompson, who wants to learn the AI-assisted build process. Version 1 reads the yearly exports. Direct FAMIS and 25Live API access is a later step that needs arrangements with the system owners. The first planned audience is a leadership meeting in January 2027.$t$,
     'open', '2026-11-30T19:00:00Z')
   RETURNING id INTO rid;
