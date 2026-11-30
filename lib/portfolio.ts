@@ -735,13 +735,14 @@ export const projects: Project[] = [
     tagline:
       "Co-built with SEM — experiential learning and student engagement records.",
     description:
-      "Platform for managing experiential learning and student engagement records. MVP covers organizations, events, attendance, dashboard metrics, and admin user lifecycle. Scaffolded from TEMPLATE-app following OpenERA patterns. This is an early example of IIDS diffusing agentic-coding capability out into partner units: SEM is co-building alongside IIDS, not just consuming. OIT took the application over in fall 2026, and IIDS can no longer track its deployment or use. The record is kept for institutional memory; current status sits with OIT.",
+      "Platform for managing experiential learning and student engagement records. MVP covers organizations, events, attendance, dashboard metrics, and admin user lifecycle. Scaffolded from TEMPLATE-app following OpenERA patterns. This is an early example of IIDS diffusing agentic-coding capability out into partner units: SEM is co-building alongside IIDS, not just consuming. OIT took the application over in fall 2026 and now owns it; its deployment and use are tracked by OIT, not IIDS, so status questions go to OIT.",
     homeUnits: ["Strategic Enrollment Management"],
     operationalOwners: [
       { name: "Dean Kahler", title: "Vice Provost of SEM" },
     ],
     buildParticipants: ["IIDS", "SEM", "OIT (deployment)"],
-    status: "archived",
+    status: "tracked",
+    trackingOnly: true,
     visibility: "Public",
     proposedDeploymentEnvironment: "to-be-determined",
     enterpriseSystemReplacement: { status: "to-be-determined" },
