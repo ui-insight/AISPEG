@@ -529,6 +529,30 @@ function flatten(value: unknown): string {
   return String(value);
 }
 
+/**
+ * Bulk-upload row for TDX. OIT has confirmed a spreadsheet upload but not
+ * its column template (2026-11-30), so headers are the form's labels and
+ * people go in as bare emails, which is how TDX resolves a person. Names
+ * ride alongside for a reader checking the sheet. Rename columns here
+ * when OIT sends the template.
+ */
+export function utrRecordToTdxRow(record: UtrRecord): Record<string, string> {
+  const row: Record<string, string> = { "Portfolio Slug": record.slug };
+  for (const { key, label } of UTR_FORM_FIELDS) {
+    if (key === "requestor") {
+      row[label] = record.requestor.value?.email ?? "";
+      row[`${label} Name`] = record.requestor.value?.name ?? "";
+    } else if (key === "contacts") {
+      const people = record.contacts.value ?? [];
+      row[label] = people.flatMap((p) => (p.email ? [p.email] : [])).join("; ");
+      row[`${label} Names`] = people.map((p) => p.name).join("; ");
+    } else {
+      row[label] = flatten(record[key].value);
+    }
+  }
+  return row;
+}
+
 /** One row per record; headers are the form's own labels in form order. */
 export function utrRecordToRow(record: UtrRecord): Record<string, string> {
   const row: Record<string, string> = { "Portfolio Slug": record.slug };

@@ -10,6 +10,8 @@
 //   utr-export.json   full records with per-field provenance
 //   utr-export.csv    one row per project, columns = form labels
 //   utr-gaps.csv      every missing field, blocking vs. recommended
+//   utr-tdx-upload.csv  bulk-upload sheet: only records with no blocking
+//                     gap, people as bare emails (utrRecordToTdxRow)
 //
 // The CSV columns are the form's labels, not TDX's import template —
 // OIT hasn't confirmed a bulk-import path yet. When they do, rename the
@@ -24,6 +26,7 @@ import {
   unknownUtrOverrideSlugs,
   utrGaps,
   utrRecordToRow,
+  utrRecordToTdxRow,
   UTR_EXCLUDED_STATUSES,
   type UtrGap,
 } from "../lib/utr-export";
@@ -92,6 +95,9 @@ for (const [field, n] of [...byField].sort((a, b) => b[1].blocking - a[1].blocki
 
 if (!reportOnly) {
   const exportCsv = toCsv(records.map(utrRecordToRow));
+  const uploadCsv = toCsv(
+    records.filter((r) => !blockingSlugs.has(r.slug)).map(utrRecordToTdxRow),
+  );
   const gapsCsv = toCsv(
     gaps.map((g) => ({ slug: g.slug, field: g.field, severity: g.severity, message: g.message })),
   );
@@ -106,5 +112,8 @@ if (!reportOnly) {
   writeFileSync(join(outDir, "utr-export.json"), JSON.stringify(records, null, 2) + "\n");
   writeFileSync(join(outDir, "utr-export.csv"), exportCsv);
   writeFileSync(join(outDir, "utr-gaps.csv"), gapsCsv);
-  console.log(`\nWrote ${outDir}/utr-export.json, utr-export.csv, utr-gaps.csv`);
+  writeFileSync(join(outDir, "utr-tdx-upload.csv"), uploadCsv);
+  console.log(
+    `\nWrote ${outDir}/utr-export.json, utr-export.csv, utr-gaps.csv, utr-tdx-upload.csv`,
+  );
 }
