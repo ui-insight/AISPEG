@@ -31,6 +31,7 @@ import { resolveGovernanceProfile } from "./governance-profile";
 import { isOitManagedEnvironment } from "./project-governance";
 import { formatAnnualUsd } from "./roi-rubric";
 import { utrPersonEmails } from "./utr-owner-emails";
+import { utrJustifications } from "./utr-justifications";
 
 // ---- Form vocabulary (mirror of the TDX form) ------------------------
 
@@ -121,6 +122,9 @@ export const UTR_FORM_FIELDS: { key: UtrFieldKey; label: string; required: boole
 //   requestType — the derivation can't tell "deploy" from "enhancement"
 //     for every project; set it here when it guesses wrong.
 //   acctDept — the TDX account name, when it differs from homeUnits[0].
+//   justification — lives in lib/utr-justifications.ts (long text). The
+//     form asks for the problem, benefits, regulatory requirements, and
+//     alternatives considered; the derived fallback covers none of that.
 
 export interface UtrExportOverride {
   requestType?: UtrRequestType;
@@ -455,7 +459,13 @@ export function buildUtrRecord(project: Project): UtrRecord {
     shortDescription: o.shortDescription
       ? { value: o.shortDescription, source: "override" }
       : { value: null, source: "missing", note: "user story not yet written" },
-    justification: { value: deriveJustification(project), source: "derived" },
+    justification: utrJustifications[project.slug]
+      ? { value: utrJustifications[project.slug], source: "override" }
+      : {
+          value: deriveJustification(project),
+          source: "derived",
+          note: "tagline + outcome only; write a full entry in lib/utr-justifications.ts",
+        },
     strategicPillars: derivePillars(project),
     intendedUse: o.intendedUse?.length
       ? { value: o.intendedUse, source: "override" }
@@ -490,6 +500,14 @@ export function utrGaps(record: UtrRecord): UtrGap[] {
       });
     }
   }
+  if (record.justification.source === "derived") {
+    gaps.push({
+      slug: record.slug,
+      field: "justification",
+      severity: "recommended",
+      message: "Justification or Business Need: derived summary only; no problem, regulatory, or alternatives text",
+    });
+  }
   const requestor = record.requestor.value;
   if (requestor && !requestor.email) {
     gaps.push({
@@ -514,7 +532,8 @@ export function utrGaps(record: UtrRecord): UtrGap[] {
 /** Override keys that don't match a project — a typo would silently drop data. */
 export function unknownUtrOverrideSlugs(): string[] {
   const slugs = new Set(projects.map((p) => p.slug));
-  return Object.keys(utrExportOverrides).filter((s) => !slugs.has(s));
+  return [...Object.keys(utrExportOverrides), ...Object.keys(utrJustifications)]
+    .filter((s) => !slugs.has(s));
 }
 
 // ---- Flat rendering (CSV / spreadsheet) ------------------------------
