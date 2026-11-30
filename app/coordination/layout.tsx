@@ -8,6 +8,7 @@ const subNavItems: SubNavItem[] = [
   { href: "/coordination/intake-crosswalk", label: "Intake Crosswalk" },
   { href: "/coordination/oit-pathway", label: "OIT Pathway" },
   { href: "/coordination/oit-portfolio", label: "OIT Portfolio" },
+  { href: "/coordination/utr-upload", label: "UTR Upload" },
   {
     href: "/coordination/operational-excellence",
     label: "Op Excellence Survey",

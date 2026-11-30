@@ -31,6 +31,7 @@ import { resolveGovernanceProfile } from "./governance-profile";
 import { isOitManagedEnvironment } from "./project-governance";
 import { formatAnnualUsd } from "./roi-rubric";
 import { utrPersonEmails } from "./utr-owner-emails";
+import { utrJustifications } from "./utr-justifications";
 
 // ---- Form vocabulary (mirror of the TDX form) ------------------------
 
@@ -121,6 +122,9 @@ export const UTR_FORM_FIELDS: { key: UtrFieldKey; label: string; required: boole
 //   requestType — the derivation can't tell "deploy" from "enhancement"
 //     for every project; set it here when it guesses wrong.
 //   acctDept — the TDX account name, when it differs from homeUnits[0].
+//   justification — lives in lib/utr-justifications.ts (long text). The
+//     form asks for the problem, benefits, regulatory requirements, and
+//     alternatives considered; the derived fallback covers none of that.
 
 export interface UtrExportOverride {
   requestType?: UtrRequestType;
@@ -455,7 +459,13 @@ export function buildUtrRecord(project: Project): UtrRecord {
     shortDescription: o.shortDescription
       ? { value: o.shortDescription, source: "override" }
       : { value: null, source: "missing", note: "user story not yet written" },
-    justification: { value: deriveJustification(project), source: "derived" },
+    justification: utrJustifications[project.slug]
+      ? { value: utrJustifications[project.slug], source: "override" }
+      : {
+          value: deriveJustification(project),
+          source: "derived",
+          note: "tagline + outcome only; write a full entry in lib/utr-justifications.ts",
+        },
     strategicPillars: derivePillars(project),
     intendedUse: o.intendedUse?.length
       ? { value: o.intendedUse, source: "override" }
@@ -490,6 +500,14 @@ export function utrGaps(record: UtrRecord): UtrGap[] {
       });
     }
   }
+  if (record.justification.source === "derived") {
+    gaps.push({
+      slug: record.slug,
+      field: "justification",
+      severity: "recommended",
+      message: "Justification or Business Need: derived summary only; no problem, regulatory, or alternatives text",
+    });
+  }
   const requestor = record.requestor.value;
   if (requestor && !requestor.email) {
     gaps.push({
@@ -514,7 +532,8 @@ export function utrGaps(record: UtrRecord): UtrGap[] {
 /** Override keys that don't match a project — a typo would silently drop data. */
 export function unknownUtrOverrideSlugs(): string[] {
   const slugs = new Set(projects.map((p) => p.slug));
-  return Object.keys(utrExportOverrides).filter((s) => !slugs.has(s));
+  return [...Object.keys(utrExportOverrides), ...Object.keys(utrJustifications)]
+    .filter((s) => !slugs.has(s));
 }
 
 // ---- Flat rendering (CSV / spreadsheet) ------------------------------
@@ -527,6 +546,30 @@ function flatten(value: unknown): string {
     return p.email ? `${p.name} <${p.email}>` : p.name;
   }
   return String(value);
+}
+
+/**
+ * Bulk-upload row for TDX. OIT has confirmed a spreadsheet upload but not
+ * its column template (2026-11-30), so headers are the form's labels and
+ * people go in as bare emails, which is how TDX resolves a person. Names
+ * ride alongside for a reader checking the sheet. Rename columns here
+ * when OIT sends the template.
+ */
+export function utrRecordToTdxRow(record: UtrRecord): Record<string, string> {
+  const row: Record<string, string> = { "Portfolio Slug": record.slug };
+  for (const { key, label } of UTR_FORM_FIELDS) {
+    if (key === "requestor") {
+      row[label] = record.requestor.value?.email ?? "";
+      row[`${label} Name`] = record.requestor.value?.name ?? "";
+    } else if (key === "contacts") {
+      const people = record.contacts.value ?? [];
+      row[label] = people.flatMap((p) => (p.email ? [p.email] : [])).join("; ");
+      row[`${label} Names`] = people.map((p) => p.name).join("; ");
+    } else {
+      row[label] = flatten(record[key].value);
+    }
+  }
+  return row;
 }
 
 /** One row per record; headers are the form's own labels in form order. */
