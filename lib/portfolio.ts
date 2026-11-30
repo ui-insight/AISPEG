@@ -1021,6 +1021,30 @@ export const projects: Project[] = [
     strategicPlanAlignment: ["E.2"],
   },
   {
+    slug: "classroom-utilization-explorer",
+    name: "Classroom Utilization Explorer",
+    tagline:
+      "Interactive view of how fully and how often University of Idaho classrooms are used, by building, room, and year.",
+    description:
+      "Interactive dashboard of classroom use for Facilities Services space planning. The university's space inventory lives in FAMIS, coded to the national Postsecondary Education Facilities Inventory and Classification Manual (FICM), and class schedules live in 25Live, which the Registrar's office uses for scheduling. The two systems are not integrated, so each year the Space Planner exports both and reconciles them by hand, including combining lecture and lab sections that meet in different rooms. The resulting metrics, weekly room hours, weekly student contact hours, and seat fill per room, continue the measures from the university's 2023 space utilization study. The explorer will start from those yearly exports, show trends over time by building, room, and space-use code, and later add a campus map. Direct API access to FAMIS and 25Live is a later step that depends on access arrangements with the system owners. Its first audience is the university's executive leadership, which has asked for a closer look at classroom use. Amy Thompson will co-build it with Luke Sheneman and learn the AI-assisted build process along the way.",
+    homeUnits: ["Facilities Services"],
+    operationalOwners: [{ name: "Amy Thompson", title: "Space Planner" }],
+    buildParticipants: ["IIDS", "Facilities Services"],
+    status: "approved",
+    visibility: "Public",
+    proposedDeploymentEnvironment: "to-be-determined",
+    enterpriseSystemReplacement: { status: "to-be-determined" },
+    ai4raRelationship: "None",
+    iidsSponsor: "Luke Sheneman",
+    operationalFunction:
+      "Takes the yearly FAMIS space inventory and 25Live class schedule exports, combines sections that share a class, and computes room hours, student contact hours, and seat fill per room and space-use code, with year-over-year trends.",
+    operationalExcellenceOutcome:
+      "Replaces a manual yearly spreadsheet reconciliation with a repeatable view, and gives leadership evidence for decisions about classroom allocation, repurposing, and where classroom technology upgrades are worth funding. No measure of time saved is defined yet.",
+    relatedSlugs: ["campus-services-maintenance", "data-infrastructure-pilot"],
+    workCategories: ["executive-analytics", "reconciliation"],
+    strategicPlanAlignment: ["E.1", "E.2"],
+  },
+  {
     slug: "bank-reconciliation",
     name: "Bank Reconciliation",
     tagline:

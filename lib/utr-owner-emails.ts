@@ -42,5 +42,6 @@ export const utrPersonEmails: Record<string, string> = {
   "Kim Salisbury": "kims@uidaho.edu",
   "Molly Sheffler": "msheffler@uidaho.edu",
   "Luke Sheneman": "sheneman@uidaho.edu",
+  "Amy Thompson": "amyjo@uidaho.edu",
   "Jodi Walker": "jwalker@uidaho.edu",
 };

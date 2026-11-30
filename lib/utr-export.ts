@@ -139,6 +139,11 @@ export interface UtrExportOverride {
 // administration (owner decision 2026-11-16). Edit freely; each owner submits
 // as Requestor, so the story should read as theirs.
 export const utrExportOverrides: Record<string, UtrExportOverride> = {
+  "classroom-utilization-explorer": {
+    shortDescription:
+      "As the university's Space Planner, I need classroom use by building, room, and year in one interactive view so that I can stop reconciling FAMIS and 25Live exports by hand and give leadership evidence for classroom decisions.",
+    intendedUse: ["My group/department"],
+  },
   "stratplan": {
     shortDescription:
       "As a university executive, I need to see how each unit's tactics line up with the 2025–2030 Strategic Plan so that I can spot under-served priorities and make better investment decisions.",
