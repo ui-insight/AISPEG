@@ -291,7 +291,7 @@ function OitStatusChip({ req }: { req: TechRequest }) {
   if (!req.oitStatus) return null;
   return (
     <span
-      title="OIT's workflow status for this request, as of the latest IDEA-form export."
+      title={`OIT's workflow status for this request, as of the latest IDEA-form export.${req.oitRespGroup ? ` Assigned to: ${req.oitRespGroup}.` : ""}`}
       className="rounded-full border border-hairline bg-surface-alt px-2.5 py-0.5 text-xs font-medium text-brand-black"
     >
       OIT: {req.oitStatus}
