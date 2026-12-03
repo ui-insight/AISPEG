@@ -27,6 +27,7 @@
     "check:live-urls": "tsx scripts/check-live-urls.ts",
     "deploy:dev": "bash scripts/deploy-dev.sh",
     "sync:clickup": "tsx --env-file=.env.local scripts/sync-clickup.ts",
+    "convert:idea-export": "tsx scripts/convert-idea-export.ts",
     "import:idea-requests": "tsx --env-file=.env.local scripts/import-idea-requests.ts",
     "infer:idea-requests": "tsx --env-file=.env.local scripts/infer-idea-requests.ts",
     "infer:request-targets": "tsx --env-file=.env.local scripts/infer-request-targets.ts",

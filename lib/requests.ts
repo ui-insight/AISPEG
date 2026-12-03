@@ -54,6 +54,8 @@ export interface TechRequest {
   submissionId: string | null;
   /** OIT's own workflow status, verbatim, for IDEA-form requests. */
   oitStatus: string | null;
+  /** The OIT team or governance body the request is assigned to (Migration 037), verbatim. */
+  oitRespGroup: string | null;
   /**
    * Machine-inferred classification for IDEA-form requests
    * (lib/oit-idea.ts posture: advisory claims with provenance, never
@@ -99,6 +101,7 @@ interface TechRequestRow {
   submission_tier: number | null;
   submission_id: string | null;
   oit_status: string | null;
+  oit_resp_group: string | null;
   inferred_track: string | null;
   inferred_ai_involvement: string | null;
   inferred_tool: string | null;
@@ -136,6 +139,7 @@ function toTechRequest(row: TechRequestRow): TechRequest {
     submissionTier: row.submission_tier,
     submissionId: row.submission_id,
     oitStatus: row.oit_status,
+    oitRespGroup: row.oit_resp_group,
     inferredTrack: isIdeaSuggestedTrack(row.inferred_track)
       ? row.inferred_track
       : null,
@@ -181,6 +185,7 @@ export async function listTechRequests(): Promise<TechRequest[]> {
        s.tier AS submission_tier,
        tr.submission_id,
        oir.oit_status,
+       oir.resp_group AS oit_resp_group,
        oir.inferred_track,
        oir.inferred_ai_involvement,
        oir.inferred_tool,

@@ -21,32 +21,72 @@
 // triage's call, not this script's.
 //
 // Keys: no ticket id in the export yet, so rows key on
-// sha256("<title>|<createdRaw>") — see Migration 023's header for the
-// fragility note and the switch-to-real-ids plan.
+// sha256("<title>|<created>") — see Migration 023's header for the
+// fragility note and the switch-to-real-ids plan. <created> is the
+// creation instant written as America/Los_Angeles wall time (KEY_ZONE),
+// whatever zone the cut was exported in: the 2026-08-02 cut was
+// Pacific and the 2026-11-16 cut Mountain, and the same request must
+// key the same in both. For the Pacific cut this is exactly the raw
+// string, so keys minted from it are unchanged.
+//
+// Retitles: OIT sometimes edits a request's title, which would mint a
+// new key. Before writing, each row whose key is new is checked against
+// the projection for an existing row with the same creation instant and
+// requestor; a match keeps its original key and takes the new title.
+//
+// OIT outcomes (from the 2026-11-16 cut on): when OIT has decided a
+// request (Approved, Closed, Resolved) and the registry row is still
+// 'open', the importer records OIT's decision as the disposition, with
+// a 'decision' event. A disposition set any other way (triage on the
+// site, a merge) is never overwritten.
 //
 // Usage:
 //   npm run import:idea-requests                 # default: latest committed cut
 //   npm run import:idea-requests -- <path.json>  # explicit cut
 //   npm run import:idea-requests -- --dry-run    # parse + plan, no DB
+//
+// Converting a new spreadsheet export: scripts/convert-idea-export.ts.
 
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { Pool, type PoolClient } from "pg";
 
-const DEFAULT_CUT = "data/oit-idea/idea-requests-2026-08-02.json";
+const CUT_DIR = "data/oit-idea";
 const ACTOR = "import-idea-requests";
+const KEY_ZONE = "America/Los_Angeles";
 
-// OIT's workflow vocabulary as of the 2026-08-02 cut. Kept verbatim in
+// OIT's workflow vocabulary as of the 2026-11-16 cut. Kept verbatim in
 // the projection; an unknown value warns loudly but still imports, so
 // an upstream rename degrades visibly instead of dropping rows.
-const KNOWN_OIT_STATUSES = new Set(["Received", "In Progress", "On Hold"]);
+const KNOWN_OIT_STATUSES = new Set([
+  "Received",
+  "In Progress",
+  "On Hold",
+  "Waiting for Customer Response",
+  "Approved",
+  "Resolved",
+  "Closed",
+]);
 
-// Canonical-row preference among exact duplicates: the one OIT is
-// actively progressing wins.
+// Canonical-row preference among exact duplicates: the one furthest
+// along in OIT's workflow wins.
 const STATUS_RANK: Record<string, number> = {
-  "In Progress": 2,
+  Approved: 5,
+  Resolved: 4,
+  "In Progress": 3,
+  "Waiting for Customer Response": 2,
   "On Hold": 1,
   Received: 0,
+  Closed: -1,
+};
+
+// OIT statuses that are a decision, and the registry disposition each
+// becomes. "Closed" in TeamDynamix doesn't say why, so it maps to the
+// neutral 'closed' rather than 'denied'.
+const OIT_OUTCOME: Record<string, "approved" | "closed"> = {
+  Approved: "approved",
+  Resolved: "closed",
+  Closed: "closed",
 };
 
 interface IdeaExportRow {
@@ -57,6 +97,10 @@ interface IdeaExportRow {
   oitStatus: string;
   createdRaw: string;
   modifiedRaw: string;
+  /** From the 2026-11-16 cut on (Migration 037). */
+  due?: string;
+  respGroup?: string;
+  responsibility?: string;
 }
 
 interface IdeaExport {
@@ -126,12 +170,41 @@ function naiveToIso(naive: string, timeZone: string): string {
   return new Date(instant).toISOString();
 }
 
+/** An instant as KEY_ZONE wall time, in the 2026-08-02 cut's format. */
+function keyWallTime(iso: string): string {
+  const d = new Date(iso);
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: KEY_ZONE,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value])
+  );
+  const ms = String(d.getUTCMilliseconds()).padStart(3, "0");
+  return `${p.year}-${p.month}-${p.day} ${Number(p.hour) % 24 === 0 ? "00" : p.hour}:${p.minute}:${p.second}.${ms}000`;
+}
+
 // ── Load + prepare ───────────────────────────────────────────────────
 
-function sourceKeyFor(row: IdeaExportRow): string {
+function sourceKeyFor(title: string, createdIso: string): string {
   return createHash("sha256")
-    .update(`${row.title}|${row.createdRaw}`)
+    .update(`${title}|${keyWallTime(createdIso)}`)
     .digest("hex");
+}
+
+function latestCut(): string {
+  const cuts = readdirSync(CUT_DIR)
+    .filter((f) => /^idea-requests-\d{4}-\d{2}-\d{2}\.json$/.test(f))
+    .sort();
+  if (cuts.length === 0) throw new Error(`No cuts in ${CUT_DIR}.`);
+  return `${CUT_DIR}/${cuts[cuts.length - 1]}`;
 }
 
 function loadExport(path: string): IdeaExport {
@@ -163,13 +236,16 @@ function loadExport(path: string): IdeaExport {
 }
 
 function prepare(data: IdeaExport): PreparedRow[] {
-  const rows: PreparedRow[] = data.rows.map((row) => ({
-    ...row,
-    sourceKey: sourceKeyFor(row),
-    createdIso: naiveToIso(row.createdRaw, data.timezone),
-    modifiedIso: naiveToIso(row.modifiedRaw, data.timezone),
-    duplicateOfKey: null,
-  }));
+  const rows: PreparedRow[] = data.rows.map((row) => {
+    const createdIso = naiveToIso(row.createdRaw, data.timezone);
+    return {
+      ...row,
+      sourceKey: sourceKeyFor(row.title, createdIso),
+      createdIso,
+      modifiedIso: naiveToIso(row.modifiedRaw, data.timezone),
+      duplicateOfKey: null,
+    };
+  });
 
   const seen = new Set<string>();
   for (const row of rows) {
@@ -218,13 +294,41 @@ async function importCut(
   const registryIdByKey = new Map<string, string>();
   let insertedCount = 0;
   let refreshedCount = 0;
+  let decidedCount = 0;
+
+  // Retitles: a row whose key is new but whose creation instant and
+  // requestor match an existing projection row is the same request
+  // under an edited title. Keep the original key.
+  const cutKeys = new Set(rows.map((r) => r.sourceKey));
+  const rekey = new Map<string, string>();
+  for (const row of rows) {
+    const existing = await client.query<{ source_key: string; title: string }>(
+      `SELECT source_key, title FROM oit_idea_requests
+       WHERE created_at = $1 AND requestor = $2 AND source_key <> $3`,
+      [row.createdIso, row.requestor, row.sourceKey]
+    );
+    const known = await client.query(
+      `SELECT 1 FROM oit_idea_requests WHERE source_key = $1`,
+      [row.sourceKey]
+    );
+    const prior = existing.rows[0];
+    if (known.rowCount === 0 && existing.rowCount === 1 && prior && !cutKeys.has(prior.source_key)) {
+      rekey.set(row.sourceKey, prior.source_key);
+      if (prior.title !== row.title) console.log(`  retitled: "${prior.title}" → "${row.title}"`);
+    }
+  }
+  for (const row of rows) {
+    row.sourceKey = rekey.get(row.sourceKey) ?? row.sourceKey;
+    if (row.duplicateOfKey) row.duplicateOfKey = rekey.get(row.duplicateOfKey) ?? row.duplicateOfKey;
+  }
 
   for (const row of rows) {
     await client.query(
       `INSERT INTO oit_idea_requests (
          source_key, title, description, requestor, dept, oit_status,
-         created_at, modified_at, source_cut
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+         created_at, modified_at, source_cut,
+         due_date, resp_group, responsibility
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
        ON CONFLICT (source_key) DO UPDATE SET
          title = EXCLUDED.title,
          description = EXCLUDED.description,
@@ -234,6 +338,9 @@ async function importCut(
          created_at = EXCLUDED.created_at,
          modified_at = EXCLUDED.modified_at,
          source_cut = EXCLUDED.source_cut,
+         due_date = COALESCE(EXCLUDED.due_date, oit_idea_requests.due_date),
+         resp_group = COALESCE(EXCLUDED.resp_group, oit_idea_requests.resp_group),
+         responsibility = COALESCE(EXCLUDED.responsibility, oit_idea_requests.responsibility),
          synced_at = now()`,
       [
         row.sourceKey,
@@ -245,6 +352,9 @@ async function importCut(
         row.createdIso,
         row.modifiedIso,
         data.sourceCut,
+        row.due ?? null,
+        row.respGroup ?? null,
+        row.responsibility ?? null,
       ]
     );
 
@@ -318,10 +428,41 @@ async function importCut(
     } else {
       refreshedCount++;
     }
+
+    // OIT's decision, recorded only while the row is still 'open'.
+    const outcome = OIT_OUTCOME[row.oitStatus];
+    if (outcome && !row.duplicateOfKey) {
+      const decided = await client.query(
+        `UPDATE tech_requests
+         SET disposition = $2, decided_at = $3, decided_by = $4, decision_summary = $5
+         WHERE id = $1 AND disposition = 'open'`,
+        [
+          id,
+          outcome,
+          row.modifiedIso,
+          "OIT (IDEA form)",
+          `OIT marked this request ${row.oitStatus} in the IDEA form (export cut ${data.sourceCut}).`,
+        ]
+      );
+      if (decided.rowCount === 1) {
+        decidedCount++;
+        await client.query(
+          `INSERT INTO tech_request_events (request_id, at, actor, event_type, from_value, to_value, note)
+           VALUES ($1, $2, $3, 'decision', 'open', $4, $5)`,
+          [
+            id,
+            row.modifiedIso,
+            ACTOR,
+            outcome,
+            `OIT status "${row.oitStatus}" in the IDEA export (cut ${data.sourceCut}).`,
+          ]
+        );
+      }
+    }
   }
 
   console.log(
-    `\nRegistry: ${insertedCount} inserted, ${refreshedCount} refreshed (import-owned fields only).`
+    `\nRegistry: ${insertedCount} inserted, ${refreshedCount} refreshed (import-owned fields only), ${decidedCount} newly decided by OIT.`
   );
 }
 
@@ -330,7 +471,7 @@ async function importCut(
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
-  const path = args.find((a) => !a.startsWith("--")) ?? DEFAULT_CUT;
+  const path = args.find((a) => !a.startsWith("--")) ?? latestCut();
 
   const data = loadExport(path);
   const rows = prepare(data);
